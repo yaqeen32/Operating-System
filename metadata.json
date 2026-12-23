@@ -1,0 +1,6 @@
+{
+  "name": "OS Phase 1 Lab",
+  "description": "An interactive English-language Operating Systems Phase 1 workbench for CPU scheduling, Gantt chart visualization, process state transitions, performance formulas, and reference implementations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

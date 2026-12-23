@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build & preview caches
+dist/
+build/
+coverage/
+.cache/
+
+# Editor / IDE settings
+.vscode/
+.idea/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+
+# Environment files containing secrets
+.env
+.env.*
+!.env.example
+
+# Workspace attachments & internal metadata
+.aistudio/
+public/assets/aistudio/

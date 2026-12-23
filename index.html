@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VirtualOS — Phase 1: Process &amp; CPU Command Center</title>
+    <meta
+      name="description"
+      content="Academic single-core CPU scheduling simulator with PCB state machine, live JavaScript algorithm implementations, Gantt charts, and performance comparison."
+    />
+    <meta property="og:title" content="VirtualOS — Phase 1: Process &amp; CPU Command Center" />
+    <meta
+      property="og:description"
+      content="Academic single-core CPU scheduling simulator featuring FCFS, SJF, SRTF, Priority, Priority-P, and Round Robin."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Go to Algorithms">
+          <span class="brand-wordmark">Virtual<span class="brand-accent">OS</span></span>
+        </button>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-link active" data-view="algorithms">Algorithms</button>
+          <button type="button" class="nav-link" data-view="dataset">Processes Dataset</button>
+          <button type="button" class="nav-link" data-view="pcb">PCB &amp; States</button>
+          <button type="button" class="nav-link" data-view="comparison">Comparison</button>
+          <button type="button" class="nav-link" data-view="report">Report</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- ================================================================
+           1. ALGORITHMS LANDING PAGE (Default View — 6 Cards Only)
+           ================================================================ -->
+      <section id="view-algorithms" class="view active" aria-labelledby="algorithmsHeading">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Zarqa University · Single-Core CPU Scheduling</p>
+            <h1 id="algorithmsHeading">CPU Scheduling Algorithms</h1>
+            <p class="page-subtitle">
+              Select any algorithm below to inspect its actual JavaScript implementation, execution Gantt chart, and process metrics.
+            </p>
+          </div>
+          <div class="dataset-note" id="landingDatasetNote"></div>
+        </div>
+
+        <div class="algo-grid" id="algorithmCardsGrid"></div>
+      </section>
+
+      <!-- ================================================================
+           2. ALGORITHM DETAILS VIEW (Overview -> Live JS -> Gantt -> Metrics)
+           ================================================================ -->
+      <section id="view-details" class="view" aria-labelledby="detailsTitle">
+        <div class="details-toolbar">
+          <button type="button" class="btn btn-secondary" id="backToAlgorithmsBtn">
+            &larr; Back to Algorithms
+          </button>
+
+          <div class="details-controls">
+            <label class="inline-control" id="detailsQuantumWrap" hidden>
+              <span>Time Quantum (q):</span>
+              <input type="number" id="detailsQuantumInput" min="1" max="50" step="1" value="4" />
+            </label>
+
+            <label class="inline-checkbox" id="detailsAgingWrap" hidden>
+              <input type="checkbox" id="detailsAgingToggle" />
+              <span>Enable Aging (every 5 ticks)</span>
+            </label>
+
+            <button type="button" class="btn btn-primary" id="runAlgorithmBtn">Run Algorithm</button>
+            <button type="button" class="btn btn-secondary" id="resetAlgorithmBtn">Reset</button>
+          </div>
+        </div>
+
+        <!-- A. Algorithm Overview -->
+        <div class="panel overview-panel">
+          <div class="overview-header">
+            <div>
+              <h1 id="detailsTitle">FCFS</h1>
+              <p class="overview-fullname" id="detailsFullName">First-Come, First-Served</p>
+            </div>
+            <span class="type-tag" id="detailsTypeTag">Non-preemptive</span>
+          </div>
+          <p class="overview-desc" id="detailsShortDesc"></p>
+
+          <dl class="overview-facts">
+            <div>
+              <dt>Selection Rule</dt>
+              <dd id="detailsSelectionRule"></dd>
+            </div>
+            <div>
+              <dt>Preemption Behavior</dt>
+              <dd id="detailsPreemption"></dd>
+            </div>
+            <div>
+              <dt>Tie-Breaking Rule</dt>
+              <dd id="detailsTieBreaking"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- B. Actual JavaScript Implementation (Dark Code Panel) -->
+        <section class="section-block" aria-labelledby="codeSectionHeading">
+          <div class="section-heading-row">
+            <h2 id="codeSectionHeading">Actual JavaScript Implementation</h2>
+            <span class="section-hint">Rendered live from <code>js/scheduler.js</code> via <code>toString()</code></span>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <div class="code-file-meta">
+                <span class="code-dots" aria-hidden="true">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </span>
+                <span class="mono" id="codePanelTitle">js/scheduler.js — scheduleFCFS()</span>
+              </div>
+              <div class="code-panel-actions">
+                <button type="button" class="code-action-btn" id="toggleEngineCodeBtn" hidden>
+                  Show simulateByPolicy()
+                </button>
+                <button type="button" class="code-action-btn" id="copyCodeBtn">Copy Code</button>
+              </div>
+            </div>
+            <pre class="code-content" id="algorithmCodeBlock"><code></code></pre>
+            <div class="engine-code-drawer" id="engineCodeDrawer" hidden>
+              <div class="engine-code-label mono">js/scheduler.js — simulateByPolicy() (shared execution loop)</div>
+              <pre class="code-content" id="engineCodeBlock"><code></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- C. Execution Gantt Chart (Directly below code panel) -->
+        <section class="section-block" aria-labelledby="ganttSectionHeading">
+          <div class="section-heading-row">
+            <h2 id="ganttSectionHeading">Execution Gantt Chart</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="downloadGanttBtn">
+              Save PNG
+            </button>
+          </div>
+
+          <div class="panel canvas-panel">
+            <div class="canvas-scroll">
+              <canvas id="detailsGanttCanvas" aria-label="Execution Gantt Chart"></canvas>
+            </div>
+            <div class="gantt-meta-row">
+              <div class="legend-list" id="detailsGanttLegend"></div>
+              <div class="segment-readout mono" id="ganttSegmentReadout">
+                Click any Gantt segment to inspect its start, end, and duration.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- D. Process Metrics Table -->
+        <section class="section-block" aria-labelledby="metricsSectionHeading">
+          <div class="section-heading-row">
+            <h2 id="metricsSectionHeading">Process Metrics Table</h2>
+            <span class="section-hint">CT = Finish · TAT = CT − AT · WT = TAT − BT · RT = Start − AT</span>
+          </div>
+
+          <div class="panel table-panel">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>AT</th>
+                    <th>BT</th>
+                    <th>Priority</th>
+                    <th>CT</th>
+                    <th>TAT</th>
+                    <th>WT</th>
+                    <th>RT</th>
+                  </tr>
+                </thead>
+                <tbody id="detailsMetricsBody"></tbody>
+              </table>
+            </div>
+
+            <div class="metrics-summary-row" id="detailsMetricsSummary"></div>
+            <pre class="terminal-output" id="detailsTerminalOutput"></pre>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           3. PROCESSES DATASET VIEW
+           ================================================================ -->
+      <section id="view-dataset" class="view" aria-labelledby="datasetHeading">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Input Workload Configuration</p>
+            <h1 id="datasetHeading">Processes Dataset</h1>
+            <p class="page-subtitle">
+              Edit processes directly or load a preset. Changes are validated and saved automatically in LocalStorage. Lower priority number means higher importance (1 = highest).
+            </p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar-row">
+            <div class="preset-group">
+              <label for="presetSelect">Preset:</label>
+              <select id="presetSelect" class="form-select"></select>
+              <button type="button" class="btn btn-secondary" id="loadPresetBtn">Load Preset</button>
+            </div>
+            <div class="button-group">
+              <button type="button" class="btn btn-primary" id="addProcessBtn">+ Add Process</button>
+              <button type="button" class="btn btn-secondary" id="resetOfficialDatasetBtn">
+                Reset Official Dataset
+              </button>
+            </div>
+          </div>
+
+          <div id="datasetValidationBox" class="validation-box" role="alert" hidden></div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Color</th>
+                  <th>PID</th>
+                  <th>Arrival Time (AT)</th>
+                  <th>Burst Time (BT)</th>
+                  <th>Priority (1 = highest)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="datasetTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="dataset-footer-bar">
+            <div class="inline-control">
+              <label for="datasetQuantumInput">Default Round Robin Quantum (q):</label>
+              <input type="number" id="datasetQuantumInput" min="1" max="50" step="1" value="4" />
+            </div>
+            <button type="button" class="btn btn-primary" id="saveDatasetBtn">Apply &amp; Save Dataset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           4. PCB & STATE MACHINE VIEW
+           ================================================================ -->
+      <section id="view-pcb" class="view" aria-labelledby="pcbHeading">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Five-State Model &amp; Process Control Block</p>
+            <h1 id="pcbHeading">PCB &amp; State Machine</h1>
+            <p class="page-subtitle">
+              Inspect PCB fields generated for the active dataset and verify that legal transitions succeed while illegal jumps are blocked.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar-row">
+            <div class="preset-group">
+              <label for="pcbAlgoSelect">Trace Algorithm:</label>
+              <select id="pcbAlgoSelect" class="form-select"></select>
+            </div>
+            <div class="button-group">
+              <button type="button" class="btn btn-primary" id="runLifecycleDemoBtn">Run Lifecycle Demo</button>
+              <button type="button" class="btn btn-danger-outline" id="testIllegalMoveBtn">Test Illegal Move</button>
+              <button type="button" class="btn btn-secondary" id="resetLifecycleBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="canvas-scroll state-canvas-wrap">
+            <canvas id="stateDiagramCanvas" aria-label="Five-State Process Diagram"></canvas>
+          </div>
+
+          <div class="demo-readout-grid">
+            <div>
+              <h3 class="sub-heading">Transition Output</h3>
+              <pre class="terminal-output" id="pcbTerminalOutput"></pre>
+            </div>
+            <div>
+              <h3 class="sub-heading">Legal State Transitions</h3>
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Trigger</th>
+                  </tr>
+                </thead>
+                <tbody id="legalTransitionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <section class="section-block" aria-labelledby="pcbTableHeading">
+          <div class="section-heading-row">
+            <h2 id="pcbTableHeading">Process Control Block (PCB) Snapshot</h2>
+            <span class="section-hint" id="pcbSnapshotNote"></span>
+          </div>
+          <div class="panel table-panel">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>State</th>
+                    <th>PC</th>
+                    <th>SP</th>
+                    <th>Memory Base</th>
+                    <th>Limit (B)</th>
+                    <th>Regs (AX, BX)</th>
+                    <th>AT / BT</th>
+                    <th>Priority</th>
+                    <th>Start / Finish</th>
+                    <th>Wait Ticks</th>
+                  </tr>
+                </thead>
+                <tbody id="pcbInspectorBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           5. COMPARISON VIEW (All 6 Table + Stacked Gantt + Experiments)
+           ================================================================ -->
+      <section id="view-comparison" class="view" aria-labelledby="comparisonHeading">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">All Six Algorithms Side-by-Side</p>
+            <h1 id="comparisonHeading">Algorithm Comparison</h1>
+            <p class="page-subtitle">
+              Compare waiting time, turnaround time, response time, CPU utilization, and context switches across all six scheduling algorithms on fresh PCBs.
+            </p>
+          </div>
+          <div class="inline-control">
+            <label for="compareQuantumInput">RR Quantum (q):</label>
+            <input type="number" id="compareQuantumInput" min="1" max="50" step="1" value="4" />
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Type</th>
+                  <th>Avg WT</th>
+                  <th>Avg TAT</th>
+                  <th>Avg RT</th>
+                  <th>CPU Busy %</th>
+                  <th>Context Switches</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody"></tbody>
+            </table>
+          </div>
+          <pre class="terminal-output" id="comparisonTerminalSummary"></pre>
+        </div>
+
+        <section class="section-block" aria-labelledby="compareBarHeading">
+          <div class="section-heading-row">
+            <h2 id="compareBarHeading">Metric Bar Comparison</h2>
+            <select id="compareMetricSelect" class="form-select">
+              <option value="avgWT">Average Waiting Time (Avg WT)</option>
+              <option value="avgTAT">Average Turnaround Time (Avg TAT)</option>
+              <option value="avgRT">Average Response Time (Avg RT)</option>
+              <option value="cpuBusyPct">CPU Utilization (%)</option>
+            </select>
+          </div>
+          <div class="panel canvas-panel">
+            <div class="canvas-scroll">
+              <canvas id="comparisonBarCanvas" aria-label="Algorithm Comparison Bar Chart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="stackedGanttHeading">
+          <div class="section-heading-row">
+            <h2 id="stackedGanttHeading">All Six Execution Gantt Charts</h2>
+            <div class="legend-list" id="comparisonLegend"></div>
+          </div>
+          <div class="stacked-gantt-list" id="stackedGanttContainer"></div>
+        </section>
+
+        <section class="section-block" aria-labelledby="agingHeading">
+          <div class="section-heading-row">
+            <h2 id="agingHeading">Improvement 1: Priority Aging (Priority-P)</h2>
+            <div class="inline-control">
+              <label for="agingIntervalInput">Aging Interval (ticks):</label>
+              <input type="number" id="agingIntervalInput" min="1" max="20" step="1" value="5" />
+            </div>
+          </div>
+          <div class="panel">
+            <div class="canvas-scroll">
+              <canvas id="agingComparisonCanvas" aria-label="Priority Aging Waiting Time Comparison"></canvas>
+            </div>
+            <p class="analysis-note" id="agingAnalysisText"></p>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>PID</th>
+                    <th>Orig. Priority</th>
+                    <th>Min. Effective</th>
+                    <th>Aging Steps</th>
+                    <th>Before WT</th>
+                    <th>After WT</th>
+                    <th>Delta</th>
+                  </tr>
+                </thead>
+                <tbody id="agingTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="sweepHeading">
+          <div class="section-heading-row">
+            <h2 id="sweepHeading">Improvement 2: Round Robin Quantum Sweep (q = 1..8)</h2>
+            <span class="section-hint" id="sweepHighlights"></span>
+          </div>
+          <div class="panel">
+            <div class="canvas-scroll">
+              <canvas id="quantumSweepCanvas" aria-label="Round Robin Quantum Sweep Chart"></canvas>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Quantum (q)</th>
+                    <th>Avg WT</th>
+                    <th>Avg TAT</th>
+                    <th>Avg RT</th>
+                    <th>Context Switches</th>
+                    <th>CPU Busy %</th>
+                    <th>Gantt Segments</th>
+                  </tr>
+                </thead>
+                <tbody id="sweepTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================================================================
+           6. REPORT, SELF-TEST & SUBMISSION CHECKLIST VIEW
+           ================================================================ -->
+      <section id="view-report" class="view" aria-labelledby="reportHeading">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">Academic Deliverable &amp; Verification</p>
+            <h1 id="reportHeading">Report &amp; Verification</h1>
+            <p class="page-subtitle">
+              Generate a printable Phase 1 summary, export JSON or CSV data, run the automated verification checks, and track submission readiness.
+            </p>
+          </div>
+          <div class="button-group no-print">
+            <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
+            <button type="button" class="btn btn-secondary" id="exportJsonBtn">Export JSON</button>
+            <button type="button" class="btn btn-primary" id="printReportBtn">Print Report</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="report-summary-meta" id="reportHeaderMeta"></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Type</th>
+                  <th>Avg WT</th>
+                  <th>Avg TAT</th>
+                  <th>Avg RT</th>
+                  <th>CPU Busy %</th>
+                  <th>Context Switches</th>
+                </tr>
+              </thead>
+              <tbody id="reportSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <section class="section-block" aria-labelledby="selfTestHeading">
+          <div class="section-heading-row">
+            <h2 id="selfTestHeading">Automated Self-Test Suite</h2>
+            <button type="button" class="btn btn-secondary btn-sm no-print" id="runSelfTestBtn">
+              Re-run Self-Tests
+            </button>
+          </div>
+          <div class="panel table-panel">
+            <div class="selftest-status-bar" id="selfTestStatusBar"></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Check</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="selfTestBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block" aria-labelledby="checklistHeading">
+          <div class="section-heading-row">
+            <h2 id="checklistHeading">Before You Submit Phase 1 Checklist</h2>
+            <span class="section-hint" id="checklistProgress"></span>
+          </div>
+          <div class="panel">
+            <ul class="checklist" id="submissionChecklist"></ul>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
